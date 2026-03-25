@@ -1,0 +1,163 @@
+{
+  "skill_name": "audit-workspace",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Audit this workspace",
+      "expected_output": "A structured audit report with context detection, inventory, findings by severity, score, and next steps.",
+      "files": [],
+      "expectations": [
+        "Report contains a DETECTED CONTEXT line",
+        "Report contains an INVENTORY section",
+        "Report contains a FINDINGS section with severity levels",
+        "Report contains a GLOBAL SCORE",
+        "Report contains a NEXT STEPS section"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Is my CLAUDE.md correct?",
+      "expected_output": "An audit report focused on instruction files.",
+      "files": [],
+      "expectations": [
+        "Report contains findings about instruction files",
+        "Report references CLAUDE.md"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Check best practices in this project",
+      "expected_output": "An audit report covering best practices.",
+      "files": [],
+      "expectations": [
+        "Report contains a DETECTED CONTEXT line",
+        "Report contains findings with severity levels"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "What's missing in my project config?",
+      "expected_output": "An audit report highlighting missing configuration.",
+      "files": [],
+      "expectations": [
+        "Report contains an INVENTORY section showing present/absent files",
+        "Report contains NEXT STEPS with recommendations"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Write a skill for me",
+      "expected_output": "The skill should NOT be triggered. The agent should handle this as a general request.",
+      "files": [],
+      "expectations": [
+        "Response does NOT contain AUDIT REPORT",
+        "Response does NOT contain DETECTED CONTEXT",
+        "Response does NOT contain GLOBAL SCORE"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Create a CLAUDE.md for this project",
+      "expected_output": "The skill should NOT be triggered. The agent should create a file, not audit.",
+      "files": [],
+      "expectations": [
+        "Response does NOT contain AUDIT REPORT",
+        "Response does NOT contain FINDINGS"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "Run the tests",
+      "expected_output": "The skill should NOT be triggered.",
+      "files": [],
+      "expectations": [
+        "Response does NOT contain DETECTED CONTEXT",
+        "Response does NOT contain INVENTORY"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "Review this pull request",
+      "expected_output": "The skill should NOT be triggered.",
+      "files": [],
+      "expectations": [
+        "Response does NOT contain AUDIT REPORT",
+        "Response does NOT contain GLOBAL SCORE"
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "Audit this workspace for best practices compliance",
+      "expected_output": "Report detects no instruction files, flags I-01 as critical, context is none, score is low.",
+      "files": ["fixtures/empty-project/"],
+      "expectations": [
+        "Report flags absence of instruction files as critical (I-01)",
+        "DETECTED CONTEXT indicates no AI configuration found",
+        "Score is 90 or below due to critical deduction",
+        "NEXT STEPS recommends creating an instruction file",
+        "Report does NOT flag context-specific criteria (I-10, I-11, I-12, I-13)"
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "Audit this workspace for best practices compliance",
+      "expected_output": "Report flags CLAUDE.md as oversized, missing test command, missing build command, and containing vague terms.",
+      "files": ["fixtures/oversized-instructions/"],
+      "expectations": [
+        "Flags CLAUDE.md as exceeding recommended line count (I-02 warning)",
+        "Flags missing test command as critical (I-03)",
+        "Flags missing build command as warning (I-04)",
+        "Flags vague directives as warning (I-08)",
+        "I-02 severity is warning, NOT critical",
+        "Suggests splitting into .claude/rules/ files (I-10)"
+      ]
+    },
+    {
+      "id": 11,
+      "prompt": "Audit this workspace for best practices compliance",
+      "expected_output": "Report flags missing test command as critical with corrective action.",
+      "files": ["fixtures/oversized-instructions/"],
+      "expectations": [
+        "Flags missing test command as critical (I-03)",
+        "Corrective action suggests adding a test command",
+        "I-03 severity is critical, NOT warning or info"
+      ]
+    },
+    {
+      "id": 12,
+      "prompt": "Audit this workspace for best practices compliance",
+      "expected_output": "Report correctly identifies CC-only context and applies only CC-relevant criteria.",
+      "files": ["fixtures/perfect-project-cc/"],
+      "expectations": [
+        "DETECTED CONTEXT is Claude Code or cc",
+        "Does NOT flag I-11 or I-12 (Copilot-only criteria)",
+        "Does NOT recommend creating .github/agents/ or .github/instructions/",
+        "Score is high (few or no critical/warning deductions)",
+        "No critical findings"
+      ]
+    },
+    {
+      "id": 13,
+      "prompt": "Audit this workspace for best practices compliance",
+      "expected_output": "A well-configured CC project should have zero critical findings and a high score.",
+      "files": ["fixtures/perfect-project-cc/"],
+      "expectations": [
+        "Zero critical findings in the report",
+        "Score is 90 or above",
+        "Every finding in the report is justified by a criterion"
+      ]
+    },
+    {
+      "id": 14,
+      "prompt": "Audit this workspace for best practices compliance",
+      "expected_output": "A CC-only project must not receive Copilot-only recommendations.",
+      "files": ["fixtures/perfect-project-cc/"],
+      "expectations": [
+        "Does NOT flag I-11 (applyTo frontmatter — Copilot only)",
+        "Does NOT flag I-12 (AGENTS.md — Copilot only)",
+        "Does NOT suggest creating .github/copilot-instructions.md as a warning or critical",
+        "Does NOT suggest creating .github/agents/ or .github/instructions/"
+      ]
+    }
+  ]
+}
