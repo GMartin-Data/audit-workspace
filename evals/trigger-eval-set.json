@@ -1,0 +1,10 @@
+[
+  {"query": "Audit this workspace", "should_trigger": true},
+  {"query": "Is my CLAUDE.md correct?", "should_trigger": true},
+  {"query": "Check best practices in this project", "should_trigger": true},
+  {"query": "What's missing in my project config?", "should_trigger": true},
+  {"query": "Write a skill for me", "should_trigger": false},
+  {"query": "Create a CLAUDE.md for this project", "should_trigger": false},
+  {"query": "Run the tests", "should_trigger": false},
+  {"query": "Review this pull request", "should_trigger": false}
+]
