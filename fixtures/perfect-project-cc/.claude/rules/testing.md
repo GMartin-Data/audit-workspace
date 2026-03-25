@@ -1,0 +1,5 @@
+- Use pytest fixtures for shared setup, never setUp/tearDown methods
+- Name test files test_<module>.py and test functions test_<behavior>
+- Use factory_boy for model factories because it keeps test data explicit
+- Mark slow tests with @pytest.mark.slow so they can be skipped locally
+- Each test should assert one behavior to keep failures diagnostic

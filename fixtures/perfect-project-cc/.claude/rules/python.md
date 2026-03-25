@@ -1,0 +1,5 @@
+- Always use type hints on function signatures and return types
+- Import order: stdlib, third-party, local (enforced by ruff isort)
+- Use pathlib.Path instead of os.path because it provides a cleaner API
+- Prefer f-strings over .format() or % for string interpolation
+- Use `from __future__ import annotations` for forward references

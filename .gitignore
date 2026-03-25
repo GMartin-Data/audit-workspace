@@ -1,2 +1,5 @@
 # Claude Code local config (generated, not part of the skill)
-.claude/
+/.claude/
+
+# Allow .claude/ inside fixtures (test data)
+!fixtures/**/.claude/
