@@ -54,8 +54,41 @@ if [ -d "$WS/.github/instructions" ]; then
   done
 fi
 
-# TODO Sprint 2: skills
-# TODO Sprint 3: agents
-# TODO Sprint 4: hooks
-# TODO Sprint 5: mcp
-# TODO Sprint 6: prompts
+# --- Skills ---
+# Claude Code skills
+if [ -d "$WS/.claude/skills" ]; then
+  find "$WS/.claude/skills" -name SKILL.md 2>/dev/null | while read -r f; do
+    rel="${f#"$WS"/}"
+    echo "skills|present|$rel"
+  done
+fi
+
+# Copilot / shared skills
+for skills_dir in .copilot/skills .github/skills; do
+  if [ -d "$WS/$skills_dir" ]; then
+    find "$WS/$skills_dir" -name SKILL.md 2>/dev/null | while read -r f; do
+      rel="${f#"$WS"/}"
+      echo "skills|present|$rel"
+    done
+  fi
+done
+
+# --- Agents ---
+# Claude Code agents
+if [ -d "$WS/.claude/agents" ]; then
+  find "$WS/.claude/agents" -name '*.md' 2>/dev/null | while read -r f; do
+    rel="${f#"$WS"/}"
+    echo "agents|present|$rel"
+  done
+fi
+
+# Copilot agents
+if [ -d "$WS/.github/agents" ]; then
+  find "$WS/.github/agents" -name '*.agent.md' 2>/dev/null | while read -r f; do
+    rel="${f#"$WS"/}"
+    echo "agents|present|$rel"
+  done
+fi
+
+# TODO Sprint 3: hooks, mcp
+# TODO Sprint 4: prompts
