@@ -6,16 +6,16 @@ description: "Use this skill to audit, check, or evaluate the current workspace'
 # Audit Workspace
 
 Audit AI configuration files in a workspace against best practices.
-Sprint 1 scope: instruction files only.
+Covers: instructions, skills, agents.
 
 ## Context Detection
 
 Run `scripts/detect-context.sh <workspace-path>` to get one of: `cc`, `copilot`, `dual`, `none`.
 
 Load references based on context:
-- **Always**: `references/common/criteria-instructions.md`
-- **cc or dual**: also load `references/cc/criteria-instructions-cc.md`
-- **copilot or dual**: also load `references/copilot/criteria-instructions-cop.md`
+- **Always**: all `references/common/` files
+- **cc or dual**: also load all `references/cc/` files
+- **copilot or dual**: also load all `references/copilot/` files
 - **cc or copilot (not dual)**: also load `references/dual/criteria-interop.md`
 - **none**: only common criteria apply (I-01 will fire as critical)
 
@@ -23,14 +23,15 @@ Load references based on context:
 
 Run `scripts/list-workspace-files.sh <workspace-path>` to get a table of `CATEGORY|STATUS|PATH` lines.
 
-Group results by category. For Sprint 1, only the `instructions` category is audited.
+Group results by category: `instructions`, `skills`, `agents`.
 
 ## Audit Process
 
-For each instruction file with status `present`:
+For each file with status `present` in the inventory:
 1. Read the file content.
 2. Count lines with `scripts/count-lines.sh <file>`.
-3. Apply every criterion from the loaded references. Each criterion documents its own check logic, patterns, thresholds, and messages.
+3. For skills and agents, validate frontmatter with `scripts/check-yaml-frontmatter.sh <file> [required-fields]`.
+4. Apply every criterion from the loaded references matching the file's category. Each criterion documents its own check logic, patterns, thresholds, and messages.
 
 For absent files, check whether their absence triggers a criterion (e.g., I-01 if no instruction file exists at all).
 
@@ -92,8 +93,13 @@ score = max(0, 100 - (critical_count * 10) - (warning_count * 3) - (info_count *
 | Path | Content | When to load |
 |------|---------|--------------|
 | `references/common/criteria-instructions.md` | I-01 to I-08 | Always |
+| `references/common/criteria-skills.md` | S-01 to S-10 | Always |
+| `references/common/criteria-agents.md` | A-01 to A-07 | Always |
 | `references/cc/criteria-instructions-cc.md` | I-10, I-13 | cc or dual |
+| `references/cc/criteria-skills-cc.md` | S-11 | cc or dual |
+| `references/cc/criteria-agents-cc.md` | A-08, A-10 | cc or dual |
 | `references/copilot/criteria-instructions-cop.md` | I-11, I-12 | copilot or dual |
+| `references/copilot/criteria-agents-cop.md` | A-06, A-09 | copilot or dual |
 | `references/dual/criteria-interop.md` | I-09 | cc-only or copilot-only |
 
 ## Scripts
@@ -103,3 +109,4 @@ score = max(0, 100 - (critical_count * 10) - (warning_count * 3) - (info_count *
 | `scripts/detect-context.sh [path]` | Detect cc/copilot/dual/none |
 | `scripts/list-workspace-files.sh [path]` | Inventory AI config files |
 | `scripts/count-lines.sh <file>` | Count lines in a file |
+| `scripts/check-yaml-frontmatter.sh <file> [fields]` | Validate YAML frontmatter |
