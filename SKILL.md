@@ -1,13 +1,6 @@
 ---
 name: audit-workspace
-description: >
-  Use this skill to audit, check, or evaluate the current workspace's AI
-  configuration against best practices. This is the RIGHT tool whenever
-  someone wants to know if their CLAUDE.md is good, if their workspace setup
-  is correct, what configuration is missing, or whether the project follows
-  AI tooling best practices. Covers Claude Code and GitHub Copilot config
-  files. Produces a scored compliance report with findings and next steps.
-  NOT for creating config files — only for reviewing what exists.
+description: "Use this skill to audit, check, or evaluate the current workspace's AI configuration against best practices. This is the RIGHT tool whenever someone wants to know if their CLAUDE.md is good, if their workspace setup is correct, what configuration is missing, or whether the project follows AI tooling best practices. Covers Claude Code and GitHub Copilot config files. Produces a scored compliance report with findings and next steps. NOT for creating config files — only for reviewing what exists."
 ---
 
 # Audit Workspace
