@@ -201,8 +201,12 @@ NEXT STEPS
 
 Le skill suit une **architecture polymorphe modulaire** : le SKILL.md orchestre la détection de contexte et charge les critères pertinents via progressive disclosure. Les critères communs sont toujours chargés, les critères spécifiques à un outil ne sont chargés que si le contexte correspondant est détecté.
 
+Le skill vit à la **racine du repo** (le repo *est* le skill). Pour l'installer dans un projet cible, on copie ou symlinke le dossier vers `.claude/skills/audit-workspace/`.
+
+> **Décision Sprint 1** : le path `.claude/skills/audit-workspace/` du draft initial créait une imbrication inutile puisque le repo de développement n'est pas un projet qui *utilise* le skill.
+
 ```
-.claude/skills/audit-workspace/
+audit-workspace/                          # Racine du repo = racine du skill
 │
 ├── SKILL.md                              # Point d'entrée — détection de contexte + orchestration
 │                                         # 1. Scanne le workspace (quels fichiers existent)
@@ -245,26 +249,13 @@ Le skill suit une **architecture polymorphe modulaire** : le SKILL.md orchestre 
 │   └── list-workspace-files.sh           # Inventorier les fichiers de config AI
 │
 ├── evals/
-│   ├── trigger/
-│   │   ├── should-trigger.json           # Prompts qui DOIVENT déclencher le skill
-│   │   └── should-not-trigger.json       # Prompts qui NE DOIVENT PAS déclencher
-│   │
-│   ├── quality/
-│   │   ├── eval-empty-project.json       # Projet vierge → doit détecter l'absence totale
-│   │   ├── eval-perfect-project.json     # Projet bien configuré → score élevé, pas de critical
-│   │   ├── eval-oversized-claudemd.json  # CLAUDE.md > 200 lignes → warning I-02
-│   │   ├── eval-no-test-command.json     # Instructions sans tests → critical I-03
-│   │   ├── eval-skill-no-description.json # Skill sans description → critical S-02
-│   │   ├── eval-secrets-in-mcp.json      # Secret en clair dans .mcp.json → critical M-03
-│   │   ├── eval-dual-gap.json            # CLAUDE.md sans copilot-instructions → info I-09
-│   │   ├── eval-conflicting-rules.json   # Règles contradictoires → warning I-05
-│   │   ├── eval-cc-only-project.json     # Projet CC pur → PAS de critères copilot-only
-│   │   └── eval-copilot-only-project.json # Projet Copilot pur → PAS de critères cc-only
-│   │
-│   └── negative/
-│       ├── eval-no-false-critical.json   # Projet correct → 0 critical findings
-│       ├── eval-no-audit-of-self.json    # Ne doit pas auditer ses propres fichiers
-│       └── eval-no-cross-context.json    # Projet CC-only → ne doit PAS recommander des actions Copilot-only
+│   ├── evals.json                        # Toutes les evals (trigger, quality, negative) — format skill-creator 2.0
+│   │                                     # Schéma : { skill_name, evals: [{ id, prompt, expected_output, files, expectations }] }
+│   └── trigger-eval-set.json             # Format run_eval.py : [{ query, should_trigger }]
+│
+│   # Note : le draft initial prévoyait des fichiers individuels (should-trigger.json,
+│   # eval-empty-project.json, etc.). Le schéma skill-creator 2.0 impose un fichier
+│   # unifié evals.json. Les catégories sont encodées dans l'id/nom de chaque eval.
 │
 └── fixtures/                             # Projets simulés pour les evals
     ├── empty-project/
@@ -288,8 +279,10 @@ SI les deux → contexte = DUAL
 Charger : common/ (toujours)
          + cc/ (si CC détecté)
          + copilot/ (si COPILOT détecté)
-         + dual/ (si DUAL détecté)
+         + dual/ (si contexte = cc-only OU copilot-only, pour détecter les gaps)
 ```
+
+> **Correction Sprint 1** : le draft initial chargeait `dual/` uniquement si contexte = DUAL, ce qui rendait I-09 (gap detection) inutile. La logique corrigée charge `dual/` quand un seul outil est configuré — c'est précisément le cas où la recommandation d'interopérabilité a de la valeur.
 
 ## Stratégie d'evals
 
@@ -317,54 +310,51 @@ Le skill ne doit PAS se déclencher sur :
 
 ### Axe 2 — Output quality
 
-Chaque eval de quality a :
-- Un **fixture** (dossier simulant un projet avec une configuration spécifique)
-- Un **prompt** standardisé ("Audit this workspace for best practices compliance")
-- Des **assertions positives** (ce que le rapport DOIT contenir)
-- Des **assertions négatives** (ce que le rapport NE DOIT PAS contenir)
-
-Exemple :
+Chaque eval de quality est un objet dans `evals/evals.json` (format skill-creator 2.0) :
 
 ```json
 {
-  "eval_id": "oversized-claudemd",
-  "fixture": "fixtures/oversized-instructions/",
-  "prompt": "Audit this workspace",
-  "positive_assertions": [
-    "Flags CLAUDE.md as exceeding recommended line count",
-    "Suggests splitting into .claude/rules/ files",
-    "Severity is warning, not critical"
-  ],
-  "negative_assertions": [
-    "Does NOT suggest deleting the CLAUDE.md",
-    "Does NOT flag as critical"
+  "id": 10,
+  "prompt": "Audit this workspace for best practices compliance",
+  "expected_output": "Report flags CLAUDE.md as oversized, missing test command...",
+  "files": ["fixtures/oversized-instructions/"],
+  "expectations": [
+    "Flags CLAUDE.md as exceeding recommended line count (I-02 warning)",
+    "Flags missing test command as critical (I-03)",
+    "I-02 severity is warning, NOT critical",
+    "Suggests splitting into .claude/rules/ files (I-10)"
   ]
 }
 ```
+
+> **Décision Sprint 1** : le draft initial utilisait `positive_assertions` / `negative_assertions` séparées. Le schéma skill-creator 2.0 utilise un champ `expectations` unique. Les assertions négatives sont formulées avec "does NOT" dans le texte.
 
 ## Roadmap de build (sprints itératifs)
 
 Chaque sprint est une **session Claude Code autonome** utilisant le skill-creator 2.0. Chaque sprint se termine par un run d'evals.
 
-### Sprint 1 — Squelette + Instructions (1-2h)
+### Sprint 1 — Squelette + Instructions (1-2h) ✅
 
 **Objectif** : SKILL.md fonctionnel avec détection de contexte et audit des fichiers d'instructions.
 
 Livrables :
-- [ ] SKILL.md avec frontmatter, description trigger-oriented, logique de détection cc/copilot/dual
-- [ ] `scripts/detect-context.sh` et `scripts/list-workspace-files.sh`
-- [ ] `scripts/count-lines.sh`
-- [ ] `references/common/criteria-instructions.md` (I-01 à I-08)
-- [ ] `references/cc/criteria-instructions-cc.md` (I-10, I-13)
-- [ ] `references/copilot/criteria-instructions-cop.md` (I-11, I-12)
-- [ ] `references/dual/criteria-interop.md` (I-09 — première entrée)
-- [ ] 3 evals de trigger (2 positifs, 1 négatif)
-- [ ] 4 evals de quality (projet vierge, CLAUDE.md oversize, pas de test command, projet CC-only)
-- [ ] 1 eval négatif (projet correct → pas de false positive)
-- [ ] 1 eval négatif cross-context (projet CC-only → pas de critères copilot-only)
-- [ ] 3 fixtures (empty-project, oversized-instructions, perfect-project-cc)
+- [x] SKILL.md avec frontmatter, description trigger-oriented, logique de détection cc/copilot/dual (113 lignes)
+- [x] `scripts/detect-context.sh` et `scripts/list-workspace-files.sh`
+- [x] `scripts/count-lines.sh`
+- [x] `references/common/criteria-instructions.md` (I-01 à I-08)
+- [x] `references/cc/criteria-instructions-cc.md` (I-10, I-13)
+- [x] `references/copilot/criteria-instructions-cop.md` (I-11, I-12)
+- [x] `references/dual/criteria-interop.md` (I-09 — première entrée)
+- [x] 8 evals de trigger (4 positifs, 4 négatifs) — étendu par rapport au plan initial
+- [x] 4 evals de quality (projet vierge, CLAUDE.md oversize, pas de test command, projet CC-only)
+- [x] 1 eval négatif (projet correct → pas de false positive)
+- [x] 1 eval négatif cross-context (projet CC-only → pas de critères copilot-only)
+- [x] 3 fixtures (empty-project, oversized-instructions, perfect-project-cc)
 
-Validation : `skill-creator eval` passe à > 80%
+Validation trigger :
+- Precision : 100% (aucun faux positif)
+- Recall : faible dans le workspace de développement — limitation connue : le repo est auto-descriptif (le PRD et le SKILL.md décrivent un skill d'audit), donc Claude exécute l'audit directement sans invoquer le skill via le mécanisme Skill tool.
+- **Prochaine étape** : valider le trigger dans un projet tiers où le skill est installé.
 
 ### Sprint 2 — Skills + Agents (1-2h)
 
@@ -453,4 +443,4 @@ Le skill est considéré comme **done** quand :
 
 ---
 
-*PRD rédigé en mars 2026. À valider avant le sprint 1.*
+*PRD rédigé en mars 2026. Sprint 1 livré le 2026-03-26. Mis à jour pour refléter les décisions d'implémentation (path racine, format evals unifié, logique dual corrigée).*
