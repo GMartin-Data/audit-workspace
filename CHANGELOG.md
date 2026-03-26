@@ -4,6 +4,25 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [sprint-2] — 2026-03-26
+
+### Added
+- 5 reference files: common skills (S-01–S-10), common agents (A-01–A-07), CC skills (S-11), CC agents (A-08, A-10), Copilot agents (A-06, A-09)
+- check-yaml-frontmatter.sh script for validating YAML frontmatter with required fields
+- list-workspace-files.sh extended with skills and agents inventory
+- SKILL.md updated to cover instructions, skills, and agents
+- 4 new fixtures: perfect-project-copilot, skill-no-description, agent-no-boundaries, agent-readonly-with-write
+- perfect-project-cc enriched with a skill including evals/
+- 4 evals (ids 15–18): skill-no-description, agent-no-boundaries, skill-with-evals, agent-readonly-with-write
+
+### Validated
+- Tested on code_assistant (cc, has coach-pedagogique skill) — criteria S-05, S-06, S-08, S-10 correctly applied
+- No regression on instruction criteria (Sprint 1)
+
+### Known limitations
+- skill-creator benchmark not run (requires API key)
+- S-03 threshold set to 1024 chars (Claude Code hard limit) — the PRD suggested 200 chars which was too restrictive
+
 ## [sprint-1] — 2026-03-26
 
 ### Added

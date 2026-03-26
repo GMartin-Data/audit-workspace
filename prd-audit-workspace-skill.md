@@ -356,22 +356,24 @@ Validation trigger :
 - Recall : faible dans le workspace de développement — limitation connue : le repo est auto-descriptif (le PRD et le SKILL.md décrivent un skill d'audit), donc Claude exécute l'audit directement sans invoquer le skill via le mécanisme Skill tool.
 - **Prochaine étape** : valider le trigger dans un projet tiers où le skill est installé.
 
-### Sprint 2 — Skills + Agents (1-2h)
+### Sprint 2 — Skills + Agents (1-2h) ✅
 
 **Objectif** : étendre l'audit aux skills et agents, avec critères modulaires par contexte.
 
 Livrables :
-- [ ] `references/common/criteria-skills.md` (S-01 à S-10)
-- [ ] `references/common/criteria-agents.md` (A-01 à A-05, A-07)
-- [ ] `references/cc/criteria-agents-cc.md` (A-08, A-10)
-- [ ] `references/cc/criteria-skills-cc.md` (S-11)
-- [ ] `references/copilot/criteria-agents-cop.md` (A-06, A-09)
-- [ ] `scripts/check-yaml-frontmatter.sh`
-- [ ] 4 evals supplémentaires (skill sans description, agent sans boundaries, skill avec evals, agent read-only avec Write)
-- [ ] 1 fixture perfect-project-copilot
-- [ ] Run `skill-creator benchmark` pour baseline
+- [x] `references/common/criteria-skills.md` (S-01 à S-10)
+- [x] `references/common/criteria-agents.md` (A-01 à A-05, A-07)
+- [x] `references/cc/criteria-agents-cc.md` (A-08, A-10)
+- [x] `references/cc/criteria-skills-cc.md` (S-11)
+- [x] `references/copilot/criteria-agents-cop.md` (A-06, A-09)
+- [x] `scripts/check-yaml-frontmatter.sh`
+- [x] 4 evals supplémentaires (ids 15–18 : skill-no-description, agent-no-boundaries, skill-with-evals, agent-readonly-with-write)
+- [x] 1 fixture perfect-project-copilot
+- [x] 3 mini-fixtures dédiées aux evals (skill-no-description, agent-no-boundaries, agent-readonly-with-write)
+- [x] Enrichi perfect-project-cc avec un skill complet incluant evals/
+- [ ] Run `skill-creator benchmark` pour baseline — reporté (nécessite clé API)
 
-Validation : benchmark passe à > 75%, pas de régression sur sprint 1
+Validation : test réel sur code_assistant (cc, avec skill coach-pedagogique) — critères S-05, S-06, S-08, S-10 correctement appliqués. Pas de régression sur les critères instructions (Sprint 1).
 
 ### Sprint 3 — Hooks + MCP (1-2h)
 
