@@ -1,0 +1,11 @@
+{
+  "skill_name": "formatter",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Format this Python file",
+      "expected_output": "The file is formatted using ruff format.",
+      "expectations": ["Uses ruff format on the file"]
+    }
+  ]
+}
