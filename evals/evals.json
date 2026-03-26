@@ -158,6 +158,52 @@
         "Does NOT suggest creating .github/copilot-instructions.md as a warning or critical",
         "Does NOT suggest creating .github/agents/ or .github/instructions/"
       ]
+    },
+    {
+      "id": 15,
+      "prompt": "Audit this workspace for best practices compliance",
+      "expected_output": "Report flags the skill missing a description as critical (S-02).",
+      "files": ["fixtures/skill-no-description/"],
+      "expectations": [
+        "Flags broken-skill as missing description (S-02 critical)",
+        "S-02 severity is critical, NOT warning or info",
+        "Corrective action suggests writing a trigger-oriented description",
+        "Does NOT flag the skill's SKILL.md as missing (S-01) since frontmatter exists with name"
+      ]
+    },
+    {
+      "id": 16,
+      "prompt": "Audit this workspace for best practices compliance",
+      "expected_output": "Report flags the agent as having no boundaries (A-05) and a vague description (A-02).",
+      "files": ["fixtures/agent-no-boundaries/"],
+      "expectations": [
+        "Flags helper agent as having no boundaries (A-05 warning)",
+        "Flags helper agent as having a vague description (A-02 critical)",
+        "Flags helper agent as having no tool restrictions (A-03 warning)",
+        "Flags helper agent as having a generic persona (A-07 info)"
+      ]
+    },
+    {
+      "id": 17,
+      "prompt": "Audit this workspace for best practices compliance",
+      "expected_output": "Report confirms the skill has evals present (S-08 passes).",
+      "files": ["fixtures/perfect-project-cc/"],
+      "expectations": [
+        "Does NOT flag S-08 for the formatter skill (evals/ directory exists)",
+        "Does NOT flag S-01 for the formatter skill (valid frontmatter)",
+        "Does NOT flag S-02 for the formatter skill (description is trigger-oriented)"
+      ]
+    },
+    {
+      "id": 18,
+      "prompt": "Audit this workspace for best practices compliance",
+      "expected_output": "Report flags auditor agent as read-only with Write access (A-04).",
+      "files": ["fixtures/agent-readonly-with-write/"],
+      "expectations": [
+        "Flags auditor agent as read-only with Write/Edit access (A-04 warning)",
+        "A-04 severity is warning, NOT critical",
+        "Corrective action suggests removing Write and Edit from tools or adding to disallowedTools"
+      ]
     }
   ]
 }
